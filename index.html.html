@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UmmahOne - Al-Mufti</title>
+    <style>
+        /* CSS Reset и базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #F7F6F2;
+            color: #062241;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Контейнер приложения */
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(6, 34, 65, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #D4AF37;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: #062241;
+            transform: translateX(-4px);
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 16px;
+            color: #062241;
+        }
+
+        .donate-btn {
+            background: none;
+            border: none;
+            color: #D4AF37;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .donate-btn:hover {
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Основной блок с карточкой вопроса-ответа */
+        .qa-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(6, 34, 65, 0.08);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .qa-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(6, 34, 65, 0.12);
+        }
+
+        .qa-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            background-color: #062241;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .avatar-icon {
+            color: #D4AF37;
+            font-size: 24px;
+        }
+
+        .question {
+            font-weight: 500;
+            color: #062241;
+            margin-bottom: 4px;
+        }
+
+        .answer {
+            color: #062241;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Интерактивное поле */
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(6, 34, 65, 0.2);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+        }
+
+        .ask-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #D4AF37;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .ask-btn:hover {
+            background-color: #c19d2f;
+        }
+
+        .ask-btn:active {
+            transform: scale(0.98);
+        }
+
+        .ask-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Индикатор загрузки */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(6, 34, 65, 0.1);
+            border-radius: 50%;
+            border-top-color: #D4AF37;
+            margin: 0 auto 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* CTA кнопка */
+        .cta-section {
+            margin-bottom: 20px;
+        }
+
+        .cta-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #062241;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .cta-btn:hover {
+            background-color: #051a32;
+        }
+
+        .cta-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            font-size: 12px;
+            color: rgba(6, 34, 65, 0.6);
+            text-align: center;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        /* Модальное окно Donate */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(6, 34, 65, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 320px;
+            box-shadow: 0 10px 25px rgba(6, 34, 65, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            color: #062241;
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #062241;
+            cursor: pointer;
+        }
+
+        .modal-content {
+            margin-bottom: 20px;
+            color: #062241;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s;
+        }
+
+        .donate-btn-modal {
+            background-color: #D4AF37;
+            color: white;
+        }
+
+        .info-btn-modal {
+            background-color: rgba(6, 34, 65, 0.1);
+            color: #062241;
+        }
+
+        .how-it-works {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            background-color: rgba(6, 34, 65, 0.05);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .how-it-works.active {
+            display: block;
+        }
+
+        /* Адаптация для десктопа */
+        @media (min-width: 768px) {
+            .app-container {
+                padding: 30px;
+                max-width: 500px;
+            }
+            
+            .qa-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo-icon"></div>
+                <div class="logo-text">UmmahOne — Al-Mufti</div>
+            </div>
+            <button class="donate-btn" aria-label="Пожертвовать" id="donateBtn">❤️</button>
+        </header>
+
+        <!-- Основной блок с карточкой вопроса-ответа -->
+        <main>
+            <div class="qa-card">
+                <div class="qa-header">
+                    <div class="avatar">
+                        <span class="avatar-icon">👳</span>
+                    </div>
+                    <div>
+                        <div class="question" id="exampleQuestion">Можно ли работать в стартапе, принимающем инвестиции с процентами?</div>
+                    </div>
+                </div>
+                <div class="answer" id="exampleAnswer">
+                    Общий принцип — избегать riba (процентов). Если доход компании частично связан с рибой, следует оценить долю riba; при сомнениях — консультируйтесь с ученым. Для практического решения можно изучить подробнее в курсе UmmahCourse.
+                </div>
+            </div>
+
+            <!-- Интерактивное поле -->
+            <div class="input-section">
+                <input type="text" class="question-input" id="questionInput" placeholder="Задать вопрос (тест)" aria-label="Введите ваш вопрос">
+                <button class="ask-btn" id="askBtn">Спроси Mufti</button>
+                <div class="loading" id="loadingIndicator">
+                    <div class="loading-spinner"></div>
+                    <div>Mufti размышляет...</div>
+                </div>
+            </div>
+
+            <!-- CTA кнопка -->
+            <div class="cta-section">
+                <button class="cta-btn" id="ctaBtn">Подписаться / Получить AI-Mufti+</button>
+            </div>
+        </main>
+
+        <!-- Disclaimer -->
+        <footer class="disclaimer">
+            <p>Это справочная информация; не заменяет фетву учёного.</p>
+            <p>Al-Mufti — демо. Для действительной фетвы обращайтесь к авторитетным учёным.</p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно Donate -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Поддержка проекта</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-content">
+                <p>Ваше пожертвование помогает развивать исламские образовательные проекты и поддерживать нуждающихся.</p>
+                <div class="how-it-works" id="howItWorks">
+                    <p><strong>Как это работает:</strong></p>
+                    <ul>
+                        <li>50% на благотворительный фонд</li>
+                        <li>50% на развитие проекта</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn donate-btn-modal" id="donateLinkBtn">Пожертвовать</button>
+                <button class="modal-btn info-btn-modal" id="howItWorksBtn">Как это работает</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM элементы
+        const questionInput = document.getElementById('questionInput');
+        const askBtn = document.getElementById('askBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const exampleQuestion = document.getElementById('exampleQuestion');
+        const exampleAnswer = document.getElementById('exampleAnswer');
+        const donateBtn = document.getElementById('donateBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const howItWorksBtn = document.getElementById('howItWorksBtn');
+        const howItWorks = document.getElementById('howItWorks');
+        const donateLinkBtn = document.getElementById('donateLinkBtn');
+        const ctaBtn = document.getElementById('ctaBtn');
+
+        // Заранее подготовленные ответы
+        const answers = {
+            business: "В вопросах бизнеса и заработка ислам призывает к честности и справедливости. Основной принцип — избегать riba (ростовщичества) и gharar (чрезмерной неопределенности). Для конкретных ситуаций рекомендуется консультация с компетентным ученым. Подробнее — в курсе UmmahCourse.",
+            prayer: "В вопросах молитвы важно следовать установленным правилам (фард, сунна). Если у вас есть конкретный вопрос о намазе, времени или условиях, обратитесь к достоверным источникам или ученому. Основы молитвы можно изучить в курсе UmmahCourse.",
+            general: "Этот ответ является справочным. Исламские принципы требуют тщательного изучения каждого вопроса в контексте Корана, Сунны и мнений ученых. Для получения достоверной фетвы обратитесь к авторитетному ученому. Подробнее — в курсе UmmahCourse."
+        };
+
+        // Обработчик кнопки "Спроси Mufti"
+        askBtn.addEventListener('click', function() {
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert('Пожалуйста, введите ваш вопрос');
+                return;
+            }
+
+            // Показать индикатор загрузки
+            loadingIndicator.style.display = 'block';
+            askBtn.disabled = true;
+
+            // Определить тип ответа на основе ключевых слов
+            let answerType = 'general';
+            const lowerQuestion = question.toLowerCase();
+            
+            if (lowerQuestion.includes('заработок') || lowerQuestion.includes('бизнес') || 
+                lowerQuestion.includes('работа') || lowerQuestion.includes('инвестиц')) {
+                answerType = 'business';
+            } else if (lowerQuestion.includes('молитв') || lowerQuestion.includes('намаз') || 
+                       lowerQuestion.includes('пост') || lowerQuestion.includes('рамадан')) {
+                answerType = 'prayer';
+            }
+
+            // Имитация загрузки (1.5 секунды)
+            setTimeout(() => {
+                // Скрыть индикатор загрузки
+                loadingIndicator.style.display = 'none';
+                askBtn.disabled = false;
+
+                // Обновить карточку с новым вопросом и ответом
+                exampleQuestion.textContent = question;
+                exampleAnswer.textContent = answers[answerType];
+
+                // Прокрутить к обновленной карточке
+                document.querySelector('.qa-card').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+
+                // Очистить поле ввода
+                questionInput.value = '';
+            }, 1500);
+        });
+
+        // Обработчик кнопки Donate
+        donateBtn.addEventListener('click', function() {
+            modalOverlay.classList.add('active');
+        });
+
+        // Закрытие модального окна
+        closeModalBtn.addEventListener('click', function() {
+            modalOverlay.classList.remove('active');
+            howItWorks.classList.remove('active');
+        });
+
+        // Кнопка "Как это работает"
+        howItWorksBtn.addEventListener('click', function() {
+            howItWorks.classList.toggle('active');
+        });
+
+        // Кнопка "Пожертвовать" в модальном окне
+        donateLinkBtn.addEventListener('click', function() {
+            alert('Ссылка на пожертвование будет здесь в полной версии приложения');
+            // В реальном приложении: window.location.href = 'URL_для_пожертвований';
+        });
+
+        // CTA кнопка
+        ctaBtn.addEventListener('click', function() {
+            alert('Функционал подписки будет доступен в полной версии приложения');
+            // В реальном приложении: переход на страницу подписки
+        });
+
+        // Закрытие модального окна при клике вне его
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+                howItWorks.classList.remove('active');
+            }
+        });
+
+        // Обработчик нажатия Enter в поле ввода
+        questionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
